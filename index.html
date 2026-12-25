@@ -1,42 +1,222 @@
-مدیر همراه
-مدیریت ارتباطات و عملکرد
-ورود با گوگل
-برای اتصال ابری، تنظیمات Firebase را در فایل firebase-config.js وارد کن. تا آن زمان این نسخه فقط پیش‌نمایش است.
-وضعیت: آماده‌سازی
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111318">
+  <title>مدیر همراه</title>
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    :root{--bg:#101216;--panel:#191d24;--panel2:#20252e;--gold:#c8a45b;--text:#f4f1e9;--muted:#a6a8ad;--line:#303640;--green:#4d9b72;--red:#d56b6b}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+    button,input,select,textarea{font:inherit} button{cursor:pointer}
+    .wrap{max-width:1100px;margin:auto;padding:18px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 22px}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border:1px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:23px}
+    h1{font-size:21px;margin:0}.sub{color:var(--muted);font-size:12px}
+    .btn{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel2);color:var(--text)}
+    .primary{background:var(--gold);color:#171717;border-color:var(--gold);font-weight:bold}
+    .danger{color:#ffdede;border-color:#784343;background:#382326}
+    .status{font-size:12px;color:var(--muted);margin:8px 0 18px}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+    .stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;color:var(--gold);margin-top:5px}
+    .section{margin-top:18px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    h2{font-size:16px;margin:0}.tabs{display:flex;gap:8px;overflow:auto;padding:14px 0}
+    .tab{white-space:nowrap}.tab.active{border-color:var(--gold);color:var(--gold)}
+    .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .item{border:1px solid var(--line);border-radius:14px;padding:13px;background:#171b21;margin-top:10px}
+    .item-title{font-weight:bold}.meta{font-size:12px;color:var(--muted);margin-top:4px;white-space:pre-wrap}
+    .actions{display:flex;gap:8px;margin-top:10px}
+    .empty{color:var(--muted);text-align:center;padding:24px}
+    .formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+    input,select,textarea{width:100%;background:#101318;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px}
+    textarea{min-height:80px;resize:vertical}.full{grid-column:1/-1}
+    .hidden{display:none!important}.login{max-width:460px;margin:7vh auto;text-align:center}
+    .login p{color:var(--muted);font-size:13px}
+    .notice{border:1px solid #66552f;background:#292418;color:#e9d8ae;padding:12px;border-radius:12px;font-size:12px;margin:12px 0}
+    footer{text-align:center;color:#777;font-size:11px;padding:30px 0}
+    @media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}.wrap{padding:14px}.formgrid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section id="loginView" class="login panel">
+      <div class="logo" style="margin:0 auto 12px">م</div>
+      <h1>مدیر همراه</h1>
+      <div class="sub">مدیریت ارتباطات و عملکرد</div>
+      <p>برای استفاده از فضای شخصی و همگام‌سازی ابری، با حساب گوگل وارد شو.</p>
+      <button id="loginBtn" class="btn primary">ورود با گوگل</button>
+      <div id="loginMessage" class="status"></div>
+    </section>
 
-نمای کلی
+    <section id="appView" class="hidden">
+      <header>
+        <div class="brand"><div class="logo">م</div><div><h1>مدیر همراه</h1><div class="sub">مدیریت ارتباطات و عملکرد</div></div></div>
+        <button id="logoutBtn" class="btn">خروج</button>
+      </header>
+      <div id="userLine" class="status"></div>
+      <div id="appMessage" class="status">آماده‌به‌کار</div>
+      <div class="grid">
+        <div class="stat"><span>مشتریان کشاورزی</span><strong id="agCount">۰</strong></div>
+        <div class="stat"><span>افراد نتورک</span><strong id="netCount">۰</strong></div>
+        <div class="stat"><span>پیگیری‌های باز</span><strong id="followCount">۰</strong></div>
+        <div class="stat"><span>کارهای ثبت‌شده</span><strong id="taskCount">۰</strong></div>
+      </div>
+      <nav class="tabs">
+        <button class="btn tab active" data-tab="ag">🌱 مشتریان کشاورزی</button>
+        <button class="btn tab" data-tab="net">◎ افراد نتورک</button>
+        <button class="btn tab" data-tab="task">◷ کارها و پیگیری‌ها</button>
+        <button class="btn tab" data-tab="backup">▤ پشتیبان‌گیری</button>
+      </nav>
+      <section id="agPanel" class="panel">
+        <div class="section-head"><h2>مشتریان کشاورزی</h2><button class="btn primary" data-add="ag">＋ افزودن مشتری</button></div>
+        <div id="agList"></div>
+      </section>
+      <section id="netPanel" class="panel hidden">
+        <div class="section-head"><h2>افراد نتورک</h2><button class="btn primary" data-add="net">＋ افزودن فرد</button></div>
+        <div id="netList"></div>
+      </section>
+      <section id="taskPanel" class="panel hidden">
+        <div class="section-head"><h2>کارها و پیگیری‌ها</h2><button class="btn primary" data-add="task">＋ افزودن کار</button></div>
+        <div id="taskList"></div>
+      </section>
+      <section id="backupPanel" class="panel hidden">
+        <h2>پشتیبان‌گیری</h2>
+        <p class="meta">از اطلاعاتی که در حساب فعلی ثبت کرده‌ای یک فایل JSON تهیه می‌شود.</p>
+        <button id="backupBtn" class="btn primary">دریافت پشتیبان JSON</button>
+      </section>
+    </section>
+    <footer>مدیر همراه · نسخه آغازین</footer>
+  </main>
 
-مشتریان کشاورزی۰
-افراد نتورک۰
-پیگیری‌های باز۰
-کارهای امروز۰
-دسترسی سریع
+  <dialog id="entryDialog" style="width:min(560px,calc(100% - 24px));border:1px solid #3b414b;border-radius:18px;background:#191d24;color:#f4f1e9;padding:18px">
+    <form id="entryForm">
+      <div class="section-head"><h2 id="formTitle">ثبت مورد جدید</h2><button type="button" class="btn" id="closeDialog">✕</button></div>
+      <input type="hidden" id="entryType">
+      <div class="formgrid">
+        <div class="full"><label for="fName">نام / عنوان</label><input id="fName" required maxlength="100"></div>
+        <div><label for="fPhone">شماره تماس</label><input id="fPhone" inputmode="tel"></div>
+        <div><label for="fDate">تاریخ پیگیری</label><input id="fDate" type="date"></div>
+        <div><label for="fStatus">وضعیت</label><select id="fStatus"><option>جدید</option><option>در حال پیگیری</option><option>مشتری فعال</option><option>تکمیل‌شده</option></select></div>
+        <div><label for="fCrop">محصول / موضوع</label><input id="fCrop"></div>
+        <div class="full"><label for="fNotes">یادداشت</label><textarea id="fNotes"></textarea></div>
+      </div>
+      <div class="actions"><button class="btn primary" type="submit">ذخیره</button><button class="btn" type="button" id="cancelDialog">انصراف</button></div>
+    </form>
+  </dialog>
 
-＋ مشتری کشاورزیثبت مشتری و محصول＋ فرد نتورکثبت ارتباط و وضعیت＋ کار روزانهثبت وظیفه و موعد◷ پیگیری‌هاموعدهای پیش رو
-پیگیری‌های پیش رو
+  <script type="module">
+    import { firebaseConfig } from './firebase-config.js';
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
+    const $ = id => document.getElementById(id);
+    const loginView = $('loginView'), appView = $('appView');
+    let auth, db, currentUser = null;
+    let records = { ag: [], net: [], task: [] };
+    const labels = { ag: 'مشتری کشاورزی', net: 'فرد نتورک', task: 'کار / پیگیری' };
 
+    function message(text, isLogin=false){ (isLogin ? $('loginMessage') : $('appMessage')).textContent = text; }
+    function configLooksReady(){
+      return firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId &&
+        !String(firebaseConfig.apiKey).includes('YOUR_') && !String(firebaseConfig.projectId).includes('YOUR_');
+    }
+    if (!configLooksReady()) {
+      $('loginBtn').disabled = true;
+      $('loginBtn').textContent = 'ابتدا تنظیمات Firebase را کامل کن';
+      message('فایل firebase-config.js هنوز با اطلاعات پروژه تنظیم نشده است.', true);
+    } else {
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+        $('loginBtn').addEventListener('click', async () => {
+          try { message('در حال اتصال به گوگل…', true); await signInWithPopup(auth, provider); }
+          catch (e) {
+            if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+              try { await signInWithRedirect(auth, provider); } catch(err) { message(err.message, true); }
+            } else message(errorText(e), true);
+          }
+        });
+        getRedirectResult(auth).catch(e => message(errorText(e), true));
+        $('logoutBtn').addEventListener('click', () => signOut(auth));
+        onAuthStateChanged(auth, async user => {
+          currentUser = user;
+          loginView.classList.toggle('hidden', !!user);
+          appView.classList.toggle('hidden', !user);
+          if (user) {
+            $('userLine').textContent = 'حساب: ' + (user.email || '');
+            await refreshAll();
+          }
+        });
+      } catch (e) { message(errorText(e), true); }
+    }
 
-مشتریان کشاورزی
+    function errorText(e){
+      const map = {
+        'auth/unauthorized-domain':'دامنه سایت در Firebase مجاز نشده است. در Authentication → Settings → Authorized domains دامنه GitHub Pages را اضافه کن.',
+        'auth/operation-not-allowed':'ورود با گوگل در Firebase فعال نیست.',
+        'permission-denied':'دسترسی Firestore رد شد؛ قوانین دیتابیس را بررسی کن.'
+      };
+      return map[e.code] || ('خطا: ' + (e.message || e.code || 'نامشخص'));
+    }
+    function userCollection(type){ return collection(db, 'users', currentUser.uid, type); }
+    async function refreshAll(){
+      try {
+        for (const type of ['ag','net','task']) {
+          const snap = await getDocs(userCollection(type));
+          records[type] = snap.docs.map(d => ({id:d.id, ...d.data()}));
+          render(type);
+        }
+        $('agCount').textContent = records.ag.length;
+        $('netCount').textContent = records.net.length;
+        $('taskCount').textContent = records.task.length;
+        $('followCount').textContent = records.ag.concat(records.net,records.task).filter(x => x.date && x.status !== 'تکمیل‌شده').length;
+        message('اطلاعات از فضای ابری دریافت شد.');
+      } catch(e){ message(errorText(e)); }
+    }
+    function render(type){
+      const target = $(type+'List');
+      if (!records[type].length) { target.innerHTML = '<div class="empty">هنوز موردی ثبت نشده است.</div>'; return; }
+      target.innerHTML = records[type].map(r => `
+        <article class="item">
+          <div class="item-title">${escapeHtml(r.name || '')}</div>
+          <div class="meta">${escapeHtml([r.phone, r.crop, r.date ? 'پیگیری: '+r.date : '', r.status, r.notes].filter(Boolean).join(' · '))}</div>
+          <div class="actions"><button class="btn danger" data-delete="${type}" data-id="${r.id}">حذف</button></div>
+        </article>`).join('');
+    }
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-＋ افزودن
-
-افراد نتورک
-
-＋ افزودن
-
-برنامه و پیگیری‌ها
-
-＋ افزودن
-
-گزارش و پشتیبان‌گیری
-
-دریافت پشتیبان JSON
-خروجی اطلاعات ثبت‌شده در حساب فعلی
-
-
-⌂ خانه🌱 کشاورزی◎ نتورک◷ پیگیری▤ گزارش
-ثبت
-
-ذخیره انصراف
-
+    document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b===btn));
+      ['ag','net','task','backup'].forEach(t => $(t+'Panel').classList.toggle('hidden', t!==btn.dataset.tab));
+    }));
+    document.querySelectorAll('[data-add]').forEach(btn => btn.addEventListener('click', () => {
+      $('entryForm').reset(); $('entryType').value = btn.dataset.add; $('formTitle').textContent = 'افزودن '+labels[btn.dataset.add]; $('entryDialog').showModal();
+    }));
+    $('closeDialog').onclick = $('cancelDialog').onclick = () => $('entryDialog').close();
+    $('entryForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const type = $('entryType').value;
+      const payload = { name:$('fName').value.trim(), phone:$('fPhone').value.trim(), date:$('fDate').value, status:$('fStatus').value, crop:$('fCrop').value.trim(), notes:$('fNotes').value.trim(), createdAt:serverTimestamp() };
+      try { await addDoc(userCollection(type), payload); $('entryDialog').close(); await refreshAll(); }
+      catch(err){ message(errorText(err)); }
+    });
+    document.addEventListener('click', async e => {
+      const b = e.target.closest('[data-delete]');
+      if (!b || !currentUser || !confirm('این مورد حذف شود؟')) return;
+      try { await deleteDoc(doc(db,'users',currentUser.uid,b.dataset.delete,b.dataset.id)); await refreshAll(); }
+      catch(err){ message(errorText(err)); }
+    });
+    $('backupBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(records,null,2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='modir-hamrah-backup.json'; a.click(); URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
