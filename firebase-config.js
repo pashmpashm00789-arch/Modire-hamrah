@@ -1,4 +1,4 @@
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyBy1jA5SxGVwgPr6mXKelQG8WUfRLdPRi0",
   authDomain: "modire-hamrah.firebaseapp.com",
   projectId: "modire-hamrah",
